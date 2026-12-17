@@ -48,9 +48,8 @@ public class BarcosController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BarcoDto>> GetById(long id, CancellationToken ct) =>
         Ok(await _barcoService.FindByIdAsync(id, ct));
-    // Nota: NO hay "if (barco == null) return NotFound()" como en Java (Cap. 13).
-    // Si no existe, el servicio lanza NotFoundException y el middleware global
-    // (Middleware/ExceptionHandlingMiddleware.cs) la convierte en 404 automáticamente.
+    // Si no existe, el servicio lanza NotFoundException y el manejador global
+    // (Handlers/GlobalExceptionHandler.cs) la convierte en 404 automáticamente.
 
     /// <summary>Crea un barco nuevo.</summary>
     [HttpPost]
