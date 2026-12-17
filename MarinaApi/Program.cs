@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using MarinaApi.Data;
-using MarinaApi.Middleware;
 using MarinaApi.Repositories;
 using MarinaApi.Services;
+using System.Diagnostics;
+using MarinaApi.Handlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -124,10 +125,19 @@ builder.Services.AddCors(options =>
               .WithHeaders("Authorization", "Content-Type"));
 });
 
+// ── Errores: ProblemDetails + manejador global (sustituye al middleware a mano) ──
+builder.Services.AddProblemDetails(opciones =>
+    opciones.CustomizeProblemDetails = contexto =>
+        contexto.ProblemDetails.Extensions["traceId"] =
+            Activity.Current?.Id ?? contexto.HttpContext.TraceIdentifier);
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 var app = builder.Build();
 
-// ── Middleware de errores global (ver Middleware/ExceptionHandlingMiddleware.cs) ──
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+// ── Errores globales: IExceptionHandler + ProblemDetails ──
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // ── Swagger UI, equivalente a http://localhost:8080/swagger-ui.html ──
 if (app.Environment.IsDevelopment())
